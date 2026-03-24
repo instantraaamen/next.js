@@ -92,6 +92,36 @@ describe('getParsedDebugAddress', () => {
     const result = getParsedDebugAddress(nodeOptions.inspect)
     expect(result).toEqual({ host: undefined, port: 1234 })
   })
+
+  it('parses host:port', () => {
+    const result = getParsedDebugAddress('0.0.0.0:9229')
+    expect(result).toEqual({ host: '0.0.0.0', port: 9229 })
+  })
+
+  it('parses IPv6 bracket notation with port', () => {
+    const result = getParsedDebugAddress('[::1]:9229')
+    expect(result).toEqual({ host: '[::1]', port: 9229 })
+  })
+
+  it('parses IPv6 bracket notation without port', () => {
+    const result = getParsedDebugAddress('[::1]')
+    expect(result).toEqual({ host: '[::1]', port: 9229 })
+  })
+
+  it('parses full IPv6 bracket notation with port', () => {
+    const result = getParsedDebugAddress('[0:0:0:0:0:0:0:1]:5555')
+    expect(result).toEqual({ host: '[0:0:0:0:0:0:0:1]', port: 5555 })
+  })
+
+  it('returns default for boolean true', () => {
+    const result = getParsedDebugAddress(true)
+    expect(result).toEqual({ host: undefined, port: 9229 })
+  })
+
+  it('returns default for undefined', () => {
+    const result = getParsedDebugAddress(undefined)
+    expect(result).toEqual({ host: undefined, port: 9229 })
+  })
 })
 
 describe('getFormattedNodeOptionsWithoutInspect', () => {

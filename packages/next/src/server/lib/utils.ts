@@ -156,10 +156,25 @@ export const getParsedDebugAddress = (
     return { host: undefined, port: 9229 }
   }
 
-  // The address is in the form of `[host:]port`. Let's parse the address.
+  // Handle IPv6 bracket notation, e.g. [::1]:9229
+  if (address.startsWith('[')) {
+    const closeBracket = address.indexOf(']')
+    if (closeBracket !== -1) {
+      const host = address.slice(0, closeBracket + 1)
+      const remainder = address.slice(closeBracket + 1)
+      const port = remainder.startsWith(':')
+        ? parseInt(remainder.slice(1), 10)
+        : 9229
+      return { host, port }
+    }
+  }
+
+  // The address is in the form of `host:port`. Let's parse the address.
   if (address.includes(':')) {
-    const [host, port] = address.split(':')
-    return { host, port: parseInt(port, 10) }
+    const lastColon = address.lastIndexOf(':')
+    const host = address.slice(0, lastColon)
+    const port = parseInt(address.slice(lastColon + 1), 10)
+    return { host, port }
   }
 
   return { host: undefined, port: parseInt(address, 10) }
